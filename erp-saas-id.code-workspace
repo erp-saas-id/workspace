@@ -1,0 +1,23 @@
+{
+  "folders": [
+    {
+      "name": "ERP SaaS ID (Root)",
+      "path": "."
+    },
+    {
+      "name": "GitHub Org Profile",
+      "path": ".github"
+    },
+    {
+      "name": "Backend",
+      "path": "backend"
+    },
+    {
+      "name": "Frontend",
+      "path": "frontend"
+    }
+  ],
+  "settings": {
+    "git.scanRepositories": [".github", "backend", "frontend"]
+  }
+}

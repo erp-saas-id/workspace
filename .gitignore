@@ -1,0 +1,15 @@
+/.github/
+/backend/
+/frontend/
+
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+*.log
+*.tmp
+.env
+.env.*
+!.env.example
