@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-erp_saas_db}
     ports:
-      - "25432:5432"
+      - "127.0.0.1:25432:5432"
     volumes:
       - erp_saas_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -23,7 +23,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "26379:6379"
+      - "127.0.0.1:26379:6379"
     volumes:
       - erp_saas_redisdata:/data
     healthcheck:

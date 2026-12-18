@@ -20,16 +20,16 @@ git config core.hooksPath .githooks
 
 ### Alokasi Port Layanan
 
-| Layanan | Shared Docker Lokal | Docker Compose Proyek (`docker-compose.yml`) | Terminal Host |
-| :--- | :--- | :--- | :--- |
-| PostgreSQL 16 | `127.0.0.1:5432` | `127.0.0.1:25432` | - |
-| Redis 8 | `127.0.0.1:6379` | `127.0.0.1:26379` | - |
-| Backend Rust (`erp-backend`) | - | - | `127.0.0.1:28080` |
-| Frontend Web Next.js (`bun`) | - | - | `127.0.0.1:23000` |
+| Layanan | Docker Compose Proyek (`docker-compose.yml`) | Terminal Host |
+| :--- | :--- | :--- |
+| PostgreSQL 16 | `127.0.0.1:25432` | - |
+| Redis 8 | `127.0.0.1:26379` | - |
+| Backend Rust (`erp-backend`) | - | `127.0.0.1:28080` |
+| Frontend Web Next.js (`bun`) | - | `127.0.0.1:23000` |
 
-### Opsi Layanan Pendukung
+### Layanan Pendukung Lokal
 
-Untuk pengembangan harian memakai shared Docker lokal pada jaringan `services_default`, arahkan variabel basis data dan Redis di `backend/.env` ke `127.0.0.1:5432` dan `127.0.0.1:6379`. Jika membutuhkan container terisolasi khusus proyek, jalankan perintah berikut dari root workspace lalu arahkan konfigurasi ke port `25432` dan `26379`:
+Layanan basis data PostgreSQL 16 dan Redis 8 proyek dijalankan melalui `docker-compose.yml` dari root workspace, lalu variabel koneksi di `backend/.env` diarahkan ke `127.0.0.1:25432` dan `127.0.0.1:26379`:
 
 ```bash
 docker compose up -d
