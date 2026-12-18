@@ -36,3 +36,26 @@ docker compose up -d
 ```
 
 Layanan backend dan frontend dijalankan langsung di terminal host tanpa container aplikasi.
+
+## Arsitektur Saat Ini dan Rencana Evolusi
+
+### Arsitektur Saat Ini (Modular Monolith)
+
+Layanan backend (`erp-backend`) berjalan sebagai satu proses Rust modular monolith yang dipisahkan dari aplikasi frontend (`frontend`). Ketujuh domain bisnis (`auth`, `tenant`, `rbac`, `users`, `inventory`, `accounting`, dan `audit`) berada dalam satu layanan API (`/api/v1`) dengan satu basis data PostgreSQL 16 (Row-Level Security per `tenant_id`) serta satu instance Redis 8. Transaksi lintas domain, termasuk pencatatan invoice penjualan, pemotongan stok gudang, jurnal buku besar double-entry, dan jejak audit, dijalankan sinkron di dalam satu transaksi ACID PostgreSQL.
+
+### Rencana Evolusi Menuju Arsitektur Terdistribusi
+
+Jika beban lalu lintas, ukuran tim, atau kebutuhan skalabilitas tiap domain berkembang melewati batas layanan tunggal, evolusi arsitektur diarahkan ke pemisahan layanan secara bertahap dengan empat komponen utama:
+
+| Komponen | Peran pada Evolusi Arsitektur | Cakupan Penerapan |
+| :--- | :--- | :--- |
+| Multi-Service | Memecah modul domain menjadi layanan independen dengan siklus build, deployment, dan penskalaan terpisah | Pemisahan layanan inti seperti identitas dan RBAC, inventaris multi-gudang, penjualan dan akuntansi, serta pencatatan audit |
+| API Gateway | Pintu masuk tunggal bagi klien untuk routing lintas layanan, terminasi TLS, resolusi tenant subdomain, validasi token awal, dan rate limiting | Menggantikan ekspos langsung satu layanan backend ke klien web maupun integrasi eksternal |
+| gRPC | Komunikasi sinkron internal antar-layanan berbasis kontrak Protobuf dengan latensi rendah dan tipe data ketat | Panggilan internal berfrekuensi tinggi seperti validasi sesi/izin, cek ketersediaan stok, dan pembacaan referensi akun |
+| Message Broker | Komunikasi asinkron berbasis event dengan pola transactional outbox untuk menjaga konsistensi antar-layanan | Publikasi event domain seperti pembuatan/pembatalan invoice, mutasi stok, sinkronisasi jurnal akuntansi, dan perekaman audit log |
+
+Prasyarat sebelum memulai pemisahan ke multi-service:
+
+- Batas kepemilikan data tiap domain ditentukan tegas agar layanan terpisah tidak membaca atau menulis langsung ke tabel milik layanan lain.
+- Transaksi lintas domain yang sebelumnya bersifat ACID tunggal dialihkan ke pola transactional outbox, idempotency key, dan kompensasi (saga) untuk menangani kegagalan parsial.
+- Observabilitas terdistribusi (structured logging dengan korelasi `X-Request-Id`, distributed tracing, dan metrik kesehatan per layanan) disiapkan sebelum layanan pertama diekstrak.
