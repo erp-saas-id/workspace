@@ -30,7 +30,6 @@ flowchart TD
 
 ```text
 erp-saas-id/
-├── .agents/
 ├── .githooks/
 ├── .github/
 ├── docker-compose.yml
